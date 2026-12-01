@@ -1,34 +1,29 @@
 use heic_decoder::{decode, ColorInfo};
 use std::fs;
-use crate::color_spaces::{bt2020_yuv_to_rgb_wide16, bt709_yuv_to_rgb_wide16};
-use crate::color_transform::{bt2020_to_bt709, bt709_to_bt2020 };
-use crate::decode_gainmapped_jpg::DecodedJpeg;
-use crate::filters::upsample_420;
-use crate::filters::upsample_422;
-use crate::hlg::hlg_eotf_wide16;
+use crate::color_spaces::bt709_bt2020_xyz::{bt2020_yuv_to_rgb_wide16, bt709_yuv_to_rgb_wide16};
+use crate::color_spaces::color_transform::{bt2020_to_bt709, bt709_to_bt2020 };
+use crate::image_transforms::CreatedJpeg;
+use crate::image_transforms::decode_gainmapped_jpg::DecodedJpeg;
+use crate::image_transforms::filters::upsample_420;
+use crate::image_transforms::filters::upsample_422;
+use crate::transfer_functions::hlg::hlg_eotf_wide16;
 use std::path::PathBuf;
 use oxideav_pixfmt::transfer::bt1886_eotf;
 use ultrahdr_core::ColorTransfer;
 use zenjpeg::ultrahdr::{UhdrColorGamut, UhdrColorTransfer, UhdrPixelFormat};
 use oxideav_pixfmt::transfer::{ bt1886_inverse_eotf};
 
-use crate::transfer_functions::apply_transfer;
-use crate::pq::pq_eotf_wide16;
+use crate::transfer_functions::generic_transfer::apply_transfer;
 
-use crate::raw_image_transforms::{raw_image_to_rgb, rgb_to_raw_image};
-use image::{DynamicImage};
+use crate::transfer_functions::generic_transfer::{srgb_eotf, apply_transfer_vec};
+use crate::transfer_functions::pq::pq_eotf_wide16;
 
-use crate::create_jpeg_from_2_files::rgba32f_to_rgb8;
-
+use crate::color_spaces::raw_image_transforms::{raw_image_to_rgb, rgb_to_raw_image};
 
 
-pub struct CreatedJpeg{
-    preview : DynamicImage,
-    jpeg : Vec<u8>,
-}
-//use crate::decode_gainmapped_jpg::DecodedJpeg;
+use crate::image_transforms::create_jpeg_from_2_files::rgba32f_to_rgb8;
 
-pub (crate) fn decode_heif2img( name: &PathBuf)->Result<DynamicImage, String>{
+pub (crate) fn decode_heif2img( name: &PathBuf)->Result<CreatedJpeg, String>{
 
     //this creates a raw image in bt.2020 linear domain
     let (width, height, r, g, b) = decode_heif2rgb_o_domain(name).unwrap();
@@ -51,12 +46,16 @@ pub (crate) fn decode_heif2img( name: &PathBuf)->Result<DynamicImage, String>{
     final_jpeg.gain_map = None;
     final_jpeg.metadata = None;
     final_jpeg.hdr_linear_bt2020 =  None;
+    final_jpeg.rgb = sdr_8.data.clone();
+   let preview = final_jpeg.create_dyn().unwrap();
 
+    let jpeg_g = sdr_8.data;
+    let jpeg  = jpeg_g.to_vec();
 
-
-    final_jpeg.rgb = sdr_8.data;
-
-    final_jpeg.create_dyn()
+    Ok(CreatedJpeg{
+        jpeg,
+        preview,
+})
 
 }
 
@@ -166,18 +165,28 @@ pub(crate) fn decode_heif2rgb_o_domain(
     } else {
         let info = color_info.as_ref().unwrap();
 
+        println!("Transfer characteristics: {:?}", info.transfer_characteristics);
         let (r_ll, g_ll, b_ll) = match info.transfer_characteristics {
+            13  =>{
+                println!("transfer is sRGB");
+                (
+                    apply_transfer_vec(&r, &srgb_eotf),
+                    apply_transfer_vec(&g, &srgb_eotf),
+                    apply_transfer_vec(&b,  &srgb_eotf),
+                )},
             16 => (
                 pq_eotf_wide16(&r),
                 pq_eotf_wide16(&g),
                 pq_eotf_wide16(&b),
             ),
-            18 => (
-                hlg_eotf_wide16(&r),
-                hlg_eotf_wide16(&g),
-                hlg_eotf_wide16(&b),
-            ),
-            1 | 6 | 14 | 15 =>{
+            18  =>{
+                println!("Transfer is HLG")   ;(
+                    hlg_eotf_wide16(&r),
+                    hlg_eotf_wide16(&g),
+                    hlg_eotf_wide16(&b),
+                )},
+            _ =>{
+                println!("Applying 709 transfer as default");
             let sdr_709 = rgb_to_raw_image(
                 width,
                 height,
@@ -188,7 +197,7 @@ pub(crate) fn decode_heif2rgb_o_domain(
                 UhdrColorGamut::Bt709,
                 UhdrColorTransfer::Srgb,
             )?;
-            println!("Going through default hief from 709 to linear");
+
             let mut sdr_e = apply_transfer(&sdr_709, &bt1886_eotf);
             sdr_e.transfer = ColorTransfer::Linear;
             let sdr2020 = bt709_to_bt2020(&sdr_e);

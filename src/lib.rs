@@ -2,25 +2,8 @@
 
 
 mod color_spaces;
-mod decode_hif2rgb444;
-mod filters;
-mod hlg;
-mod simd_multiply;
-mod yuv_prime;
-mod create_png;
-
-pub mod color_transform;
-pub mod create_jpeg_from_2_files;
-mod create_jpeg_from_hdr;
-pub mod enccode_decode;
-mod gain_mapping;
-mod gainmap_jpeg_fix;
-//pub mod rgb2020_709;
-pub mod transfer_functions;
-pub mod get_headroom;
-pub mod pq;
-pub mod raw_image_transforms;
-pub mod decode_gainmapped_jpg;
+mod image_transforms;
+mod transfer_functions;
 
 use egui::{Color32, RichText};
 
@@ -41,9 +24,11 @@ use std::{
 
 
 //use eframe::egui::{CentralPanel, ComboBox, Popup, PopupCloseBehavior};
-use create_jpeg_from_hdr::{create_hdr_from_file, add_suffix, CreatedJpeg };
+use image_transforms::create_jpeg_from_hdr::{create_hdr_from_file, add_suffix };
+use image_transforms::CreatedJpeg;
+use image_transforms::decode_hif2rgb444::decode_heif2img;
 
-use decode_gainmapped_jpg::decode_file;
+use image_transforms::decode_gainmapped_jpg::decode_file;
 
 #[cfg(target_os = "android")]
 jni::bind_java_type! {
@@ -233,7 +218,6 @@ impl eframe::App for MyApp {
                             .to_ascii_lowercase();
 
                         let created_jpg = if ["jpeg", "jpg"].contains(&extension.as_str()) {
-
                             let preview = decode_file(&path).expect("Unable to decode jpg file");
                             let jpeg = vec![0u8; 0];
                             CreatedJpeg{
@@ -241,8 +225,11 @@ impl eframe::App for MyApp {
                                 jpeg,
                             }
                         } else {
-                            let  struc_result= create_hdr_from_file(&path, 1.0, 1.0)
-                                .expect("Unable to decode HIF file");
+                            let  struc_result= if choose_file { create_hdr_from_file(&path, 1.0, 1.0)
+                                .expect("Unable to decode HIF file")}
+                                else{
+                                    decode_heif2img(&path).expect("Failed to decode HIF file")
+                                };
 
                             if choose_file{
                                 let newname = add_suffix(&path, "_gainmapped", ".jpg");

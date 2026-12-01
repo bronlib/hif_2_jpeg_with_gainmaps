@@ -1,6 +1,6 @@
 use ultrahdr_core::RawImage;
 use zenjpeg::ultrahdr::UhdrPixelFormat;
-use crate::color_spaces::rgb_to_xyz_wide16;
+use crate::color_spaces::bt709_bt2020_xyz::rgb_to_xyz_wide16;
 
 
 

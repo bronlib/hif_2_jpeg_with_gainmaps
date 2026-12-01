@@ -14,19 +14,19 @@ use zenjpeg::{
 
 
 use color_transform::bt2020_to_bt709;
-use crate::create_jpeg_from_2_files::rgba32f_to_rgb8;
+use crate::image_transforms::create_jpeg_from_2_files::rgba32f_to_rgb8;
 
 
 use zenjpeg::ultrahdr::{UhdrPixelFormat, UhdrRawImage};
 
-use crate::{color_transform};
-use crate::raw_image_transforms::{raw_image_to_rgb, rgb_to_raw_image};
+use crate::color_spaces::{color_transform};
+use crate::color_spaces::raw_image_transforms::{raw_image_to_rgb, rgb_to_raw_image};
 
 use oxideav_pixfmt::transfer::{bt1886_eotf, bt1886_inverse_eotf};
 use ultrahdr_core::{ColorTransfer, PixelFormat, RawImage};
 
 use zenjpeg::ultrahdr::{ UhdrColorGamut, UhdrColorTransfer};
-use crate::transfer_functions::apply_transfer;
+use crate::transfer_functions::generic_transfer::apply_transfer;
 
 #[derive(Default)]
 #[derive(Clone)]

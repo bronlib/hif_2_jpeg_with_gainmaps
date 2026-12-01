@@ -935,7 +935,6 @@ dependencies = [
  "robius-android-env",
  "robius-file-picker",
  "ultrahdr-core",
- "ultrahdr-rs",
  "wide",
  "winit",
  "zenjpeg",
@@ -2393,23 +2392,6 @@ dependencies = [
  "linear-srgb",
  "magetypes",
  "thiserror 2.0.21",
- "wide",
-]
-
-[[package]]
-name = "ultrahdr-rs"
-version = "0.3.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "04d23de1da522be7d8abe8e7ebba3b99f08ac9ed0fcb1b16d01c60cfa96addbe"
-dependencies = [
- "bytemuck",
- "enough",
- "half",
- "imgref",
- "moxcms",
- "rgb",
- "thiserror 2.0.21",
- "ultrahdr-core",
  "wide",
 ]
 

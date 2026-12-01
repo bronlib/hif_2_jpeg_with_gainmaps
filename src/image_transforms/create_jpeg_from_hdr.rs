@@ -1,16 +1,18 @@
-use crate::decode_hif2rgb444::decode_heif2rgb_o_domain;
+use crate::image_transforms::decode_hif2rgb444::decode_heif2rgb_o_domain;
+use crate::image_transforms::CreatedJpeg;
 
 use std::time::Instant;
 use std::path::PathBuf;
 
-use crate::color_spaces::rgb_to_xyz_wide16;
-use crate::color_spaces::xyz_to_rgb_wide16;
-use crate::simd_multiply::mul_vec_scalar_new_wide16;
-use crate::yuv_prime::{xyz_to_yuvprime_wide16, yuvprime_to_xyz_wide16};
+use crate::color_spaces::bt709_bt2020_xyz::rgb_to_xyz_wide16;
+use crate::color_spaces::bt709_bt2020_xyz::xyz_to_rgb_wide16;
+use crate::image_transforms::simd_multiply::mul_vec_scalar_new_wide16;
+use crate::color_spaces::yuv_prime::{xyz_to_yuvprime_wide16, yuvprime_to_xyz_wide16};
 
-use crate::create_jpeg_from_2_files::encodemy_zen;
-use crate::hlg::{hlg_oetf_wide16, hlg_eotf_wide16};
+use crate::image_transforms::create_jpeg_from_2_files::encodemy_zen;
+use crate::transfer_functions::hlg::{hlg_oetf_wide16, hlg_eotf_wide16};
 use image::{DynamicImage, ImageResult};
+
 
 pub fn add_suffix(path: &PathBuf, suffix: &str, new_ext:&str) -> PathBuf {
     let stem = path.file_stem()
@@ -28,11 +30,6 @@ pub fn add_suffix(path: &PathBuf, suffix: &str, new_ext:&str) -> PathBuf {
     }
 }
 
-
-pub struct CreatedJpeg{
-    pub preview : DynamicImage,
-    pub jpeg : Vec<u8>,
-}
 
 pub(crate) fn create_hdr_from_file(
     file: &PathBuf,

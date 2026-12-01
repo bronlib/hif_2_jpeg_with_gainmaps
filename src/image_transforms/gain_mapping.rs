@@ -10,7 +10,7 @@ use zenjpeg::ultrahdr::GainMapConfig;
 
 use zenjpeg::ultrahdr::UhdrColorGamut::Bt2020;
 use get_headroom::headroom_2bt2020raw;
-use crate::get_headroom;
+use crate::image_transforms::get_headroom;
 
 /// Compute a gain map from HDR and SDR images.
 ///

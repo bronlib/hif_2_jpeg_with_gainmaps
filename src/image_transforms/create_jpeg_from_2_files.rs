@@ -2,8 +2,6 @@ use std::fs;
 use std::path::Path;
 
 
-use crate::create_png::create_pngu8;
-
 use enough::{Stop, StopReason, Unstoppable};
 use std::time::Instant;
 use ultrahdr_core::{GainMapEncodingFormat, RawImage};
@@ -13,14 +11,17 @@ use zenjpeg::ultrahdr::{
     encode_with_gainmap_format
 };
 
-use crate::color_transform::{bt2020_to_bt709, bt709_to_bt2020 };
-use crate::gain_mapping::compute_mygainmap;
-use crate::gainmap_jpeg_fix::{add_iso21496_to_xmp_ultrahdr, linear_bt2020_icc_profile};
-use crate::transfer_functions::apply_transfer;
+
+use super::create_png::create_pngu8;
+
+use crate::color_spaces::color_transform::{bt2020_to_bt709, bt709_to_bt2020 };
+use crate::image_transforms::gain_mapping::compute_mygainmap;
+use crate::image_transforms::gainmap_jpeg_fix::{add_iso21496_to_xmp_ultrahdr, linear_bt2020_icc_profile};
+use crate::transfer_functions::generic_transfer::apply_transfer;
 use oxideav_pixfmt::transfer::{ bt1886_inverse_eotf};
 use zenjpeg::decoder::{ Decoder};
 
-use crate::create_jpeg_from_hdr::CreatedJpeg;
+use crate::image_transforms::CreatedJpeg;
 
 struct MyStop {
     stop: bool,
