@@ -166,7 +166,7 @@ pub(crate) fn decode_heif2rgb_o_domain(
         let info = color_info.as_ref().unwrap();
 
         println!("Transfer characteristics: {:?}", info.transfer_characteristics);
-        let (r_ll, g_ll, b_ll) = match info.transfer_characteristics {
+        let  (r_ll, g_ll, b_ll) = match info.transfer_characteristics {
             13  =>{
                 println!("transfer is sRGB");
                 (
@@ -187,25 +187,32 @@ pub(crate) fn decode_heif2rgb_o_domain(
                 )},
             _ =>{
                 println!("Applying 709 transfer as default");
+                (
+                    apply_transfer_vec(&r, &bt1886_eotf),
+                    apply_transfer_vec(&g, &bt1886_eotf),
+                    apply_transfer_vec(&b,  &bt1886_eotf),
+                )
+            } ,
+            
+        };
+
+        if info.color_primaries != 9{
+            println!("mappping to bt2020");
             let sdr_709 = rgb_to_raw_image(
                 width,
                 height,
-                &r,
-                &g,
-                &b,
+                &r_ll,
+                &g_ll,
+                &b_ll,
                 UhdrPixelFormat::Rgba32F,
                 UhdrColorGamut::Bt709,
-                UhdrColorTransfer::Srgb,
+                UhdrColorTransfer::Linear,
             )?;
-
-            let mut sdr_e = apply_transfer(&sdr_709, &bt1886_eotf);
-            sdr_e.transfer = ColorTransfer::Linear;
-            let sdr2020 = bt709_to_bt2020(&sdr_e);
-              raw_image_to_rgb(&sdr2020).unwrap()
-            } ,
-            code => return Err(format!("Unsupported transfer characteristic: {code}").into()),
-        };
-
-        Ok((width, height, r_ll, g_ll, b_ll))
+            let sdr2020 = bt709_to_bt2020(&sdr_709);
+            let (r_ll, g_ll, b_ll) = raw_image_to_rgb(&sdr2020)?;
+            Ok((width, height, r_ll, g_ll, b_ll))
+        }else{
+            Ok((width, height, r_ll, g_ll, b_ll))
+        }
     }
 }

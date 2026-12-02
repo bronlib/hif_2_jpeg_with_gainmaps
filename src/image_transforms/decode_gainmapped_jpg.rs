@@ -86,6 +86,7 @@ fn decode_bytes(bytes: &[u8]) -> Result<DynamicImage, String>{
     let sdr = decoded
         .pixels_u8()
         .ok_or_else(|| "JPEG decoder did not return 8-bit pixels".to_owned()).unwrap();
+
     let rgb = sdr.to_vec();
     let (gain_map, metadata, gainmap_jpeg, xmp, icc_profile) =
         if let Some(extras) = decoded.extras() {
@@ -115,7 +116,8 @@ fn decode_bytes(bytes: &[u8]) -> Result<DynamicImage, String>{
             (None, None, None, None, None)
         };
     let has_gain_map = gain_map.is_some() || gainmap_jpeg.is_some();
-
+    println!(" has gain map: {has_gain_map}");
+    let rgb2 = rgb.clone();
     let inp_decoded_jpeg = DecodedJpeg {
         width,
         height,
@@ -131,7 +133,21 @@ fn decode_bytes(bytes: &[u8]) -> Result<DynamicImage, String>{
         hdr_linear_bt2020: None,
     };
 
-    process_decoded_jpeg(inp_decoded_jpeg)
+    let result = process_decoded_jpeg(inp_decoded_jpeg);
+    if result.is_err(){
+        println!("There is an error and can recover");
+        let rgb3 = image::RgbImage::from_raw(width,height, rgb2)
+            .ok_or_else(|| {
+                image::ImageError::Parameter(image::error::ParameterError::from_kind(
+                    image::error::ParameterErrorKind::DimensionMismatch,
+                ))
+            }).unwrap();
+
+        return Ok(image::DynamicImage::ImageRgb8(rgb3));
+
+    }
+    result
+
 
 }
 
