@@ -1,5 +1,7 @@
-# hif_2_jpeg_with_gainmaps
-This is a PURE rust program that maps a sony hif file to a jpg with gain maps
+# hif_2_jpeg_with_gainmaps   version 0.3.0
+
+This is a PURE rust program that can render Sony HIF, heif, jpeg gain map files and can also create jpeg gain map files from HIF an heif files.
+
 This program is still in development. The intention is to add a gui in egui in which
 an HIF file can be selected and the intended output jpg file.  
 There will be two parameters: gain (usually <1) for the SDR and gain (usually 1 or larger) for the HDR

@@ -141,7 +141,7 @@ impl eframe::App for MyApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label("    ");
+                ui.label("hif2jpeg v0.3.0");
                 ui.label("   ");
             });
             ui.with_layout(
