@@ -77,6 +77,7 @@ pub struct MyApp {
     create_gainmapped_jpg: bool,
     zoom: f32,
     image_offset: egui::Vec2,
+    rotate : bool,
 
     #[cfg(target_os = "android")]
     android_app: Option<winit::platform::android::activity::AndroidApp>,
@@ -101,6 +102,7 @@ impl Default for MyApp {
             create_gainmapped_jpg: false,
             zoom: 1.0,
             image_offset: egui::vec2(0.0, 0.0),
+            rotate:false,
             #[cfg(target_os = "android")]
             android_app: None,
         }
@@ -127,6 +129,7 @@ impl MyApp {
             create_gainmapped_jpg : false,
             zoom: 1.0,
             image_offset: egui::vec2(0.0, 0.0),
+            rotate : false,
             #[cfg(target_os = "android")]
             android_app: None,
         }
@@ -255,6 +258,10 @@ impl eframe::App for MyApp {
                 }
             }
 
+            if ui.button("rotate").clicked()
+            {   self.rotate = ! self.rotate;
+            }
+
             if let Some(rx) = &self.image_rx {
                 if let Ok(created_jpg) = rx.try_recv() {
                     let image = created_jpg.preview.to_rgba8();
@@ -291,7 +298,7 @@ impl eframe::App for MyApp {
                     if viewport_ctx.input(|input| input.viewport().close_requested()) {
                         self.image_popup_open = false;
                     }
-
+                    
                     egui::CentralPanel::default().show(viewport_ctx, |ui| {
                         ui.with_layout(
                             egui::Layout::right_to_left(egui::Align::TOP),
@@ -307,12 +314,18 @@ impl eframe::App for MyApp {
                                     self.image_popup_open = false;
 
                                 }
+                                if ui.button("rotate").clicked()
+                                {   self.rotate = ! self.rotate;
+                                }
+
+
+
                             },
                         );
 
                         if let (Some(texture), Some(size)) = (&self.image_texture, self.image_size) {
                             let available = ui.available_size();
-                            let rotate = size.x > size.y;
+                            let rotate = self.rotate; // size.x > size.y;
 
                             // A 90° rotation swaps the image's displayed width and height.
                             let oriented_size = if rotate {
