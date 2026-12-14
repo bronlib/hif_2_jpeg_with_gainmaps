@@ -78,6 +78,7 @@ pub struct MyApp {
     zoom: f32,
     image_offset: egui::Vec2,
     rotate : bool,
+    hdr_viewer_status: Option<String>,
 
     #[cfg(target_os = "android")]
     android_app: Option<winit::platform::android::activity::AndroidApp>,
@@ -103,6 +104,7 @@ impl Default for MyApp {
             zoom: 1.0,
             image_offset: egui::vec2(0.0, 0.0),
             rotate:false,
+            hdr_viewer_status: None,
             #[cfg(target_os = "android")]
             android_app: None,
         }
@@ -130,6 +132,7 @@ impl MyApp {
             zoom: 1.0,
             image_offset: egui::vec2(0.0, 0.0),
             rotate : false,
+            hdr_viewer_status: None,
             #[cfg(target_os = "android")]
             android_app: None,
         }
@@ -201,6 +204,26 @@ impl eframe::App for MyApp {
                         ui.label("Picked file:");
                         ui.monospace(path.display().to_string());
                     });
+                    #[cfg(not(target_os = "android"))]
+                    if ui.button("Open HDR viewer").clicked() {
+                        let viewer_path = std::env::current_exe()
+                            .ok()
+                            .map(|exe| exe.with_file_name(if cfg!(windows) { "hdr_viewer.exe" } else { "hdr_viewer" }));
+                        self.hdr_viewer_status = Some(match viewer_path {
+                            Some(viewer) => match std::process::Command::new(&viewer)
+                                .arg("--hif")
+                                .arg(path)
+                                .spawn()
+                            {
+                                Ok(_) => "HDR viewer opened".to_owned(),
+                                Err(error) => format!("Could not start {}: {error}", viewer.display()),
+                            },
+                            None => "Could not locate the HDR viewer executable".to_owned(),
+                        });
+                    }
+                    if let Some(status) = &self.hdr_viewer_status {
+                        ui.label(status);
+                    }
                 }
 
                 if path.is_file() && !self.loading && !self.spin {
@@ -281,7 +304,10 @@ impl eframe::App for MyApp {
                     self.image_size =
                         Some(egui::vec2(size[0] as f32, size[1] as f32));
                     repaint_ctx.request_repaint();
-                    self.image_popup_open=true;
+                    let is_jpeg = self.picked_path.as_ref()
+                        .and_then(|file| file.path().extension().and_then(|ext| ext.to_str()))
+                        .is_some_and(|ext| matches!(ext.to_ascii_lowercase().as_str(), "jpg" | "jpeg"));
+                    self.image_popup_open = is_jpeg;
                     self.loading = false;
                 }
             }
@@ -395,9 +421,6 @@ impl eframe::App for MyApp {
                         }
                     });
                 });
-            }else{
-                self.picked_path = None;
-
             }
 
 

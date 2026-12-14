@@ -2,6 +2,7 @@
 pub mod create_jpeg_from_2_files;
 pub mod create_jpeg_from_hdr;
 pub mod create_png;
+pub mod decode_hif;
 pub mod decode_gainmapped_jpg;
 pub mod decode_hif2rgb444;
 pub mod encode_decode;
