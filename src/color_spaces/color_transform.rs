@@ -1,7 +1,7 @@
 use ultrahdr_core::{ColorTransfer, RawImage};
 use zenjpeg::ultrahdr::{UhdrColorGamut, UhdrPixelFormat};
 
-pub(crate) fn bt2020_to_bt709(image: &RawImage) -> RawImage {
+pub fn bt2020_to_bt709(image: &RawImage) -> RawImage {
     assert_eq!(image.format, UhdrPixelFormat::Rgba32F);
 
     let mut output = image.clone();
@@ -26,7 +26,7 @@ pub(crate) fn bt2020_to_bt709(image: &RawImage) -> RawImage {
     output
 }
 
-pub(crate) fn bt709_to_bt2020(image: &RawImage) -> RawImage {
+pub  fn bt709_to_bt2020(image: &RawImage) -> RawImage {
     assert_eq!(image.format, UhdrPixelFormat::Rgba32F);
 
     fn decode_bt709(v: f32) -> f32 {

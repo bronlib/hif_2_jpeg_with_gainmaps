@@ -5,7 +5,7 @@ use zenjpeg::ultrahdr::{UhdrColorGamut, UhdrColorTransfer, UhdrPixelFormat};
 ///
 /// The `f32` samples are returned as stored. Alpha is ignored, and the image's
 /// gamut and transfer metadata remain available on `image` but are not applied.
-pub (crate) fn raw_image_to_rgb(
+pub fn raw_image_to_rgb(
     image: &RawImage,
 ) -> Result<(Vec<f32>, Vec<f32>, Vec<f32>), String> {
     if image.format != UhdrPixelFormat::Rgba32F {
@@ -54,7 +54,7 @@ pub (crate) fn raw_image_to_rgb(
 /// The slices must each contain exactly `width * height` values. The supplied
 /// pixel format, gamut, and transfer are stored as image metadata; samples are
 /// copied without color conversion, and alpha is set to 1.0.
-pub (crate) fn rgb_to_raw_image(
+pub fn rgb_to_raw_image(
     width: usize,
     height: usize,
     r: &[f32],

@@ -1,9 +1,9 @@
 #![doc = include_str!("../README.md")]
 
 
-mod color_spaces;
-mod image_transforms;
-mod transfer_functions;
+pub mod color_spaces;
+pub mod image_transforms;
+pub mod transfer_functions;
 
 use egui::{Color32, RichText};
 
